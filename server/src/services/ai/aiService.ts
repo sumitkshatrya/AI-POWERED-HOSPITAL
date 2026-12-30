@@ -45,7 +45,7 @@ export class AiService {
     metadata?: any;
   }) {
     try {
-      const isValidObjectId = (id?: string | null) => Boolean(id && /^[0-9a-fA-F]{24}$/.test(String(id)));
+      const isValidObjectId = (id?: string | null): id is string => Boolean(id && /^[0-9a-fA-F]{24}$/.test(String(id)));
       await AIInteractionLog.create({
         userId: isValidObjectId(params.userId) ? params.userId : undefined,
         hospitalId: isValidObjectId(params.hospitalId) ? params.hospitalId : undefined,

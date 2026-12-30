@@ -1,6 +1,7 @@
 import { Schema, model, Document, Types } from 'mongoose';
 
 export type AppointmentStatus =
+  | 'SCHEDULED'
   | 'PENDING'
   | 'CONFIRMED'
   | 'CHECKED_IN'
@@ -43,7 +44,7 @@ const appointmentSchema = new Schema<IAppointment>(
     type: { type: String, default: 'IN_PERSON' },
     status: {
       type: String,
-      enum: ['PENDING', 'CONFIRMED', 'CHECKED_IN', 'WAITING', 'IN_CONSULTATION', 'COMPLETED', 'CANCELLED', 'NO_SHOW'],
+      enum: ['SCHEDULED', 'PENDING', 'CONFIRMED', 'CHECKED_IN', 'WAITING', 'IN_CONSULTATION', 'COMPLETED', 'CANCELLED', 'NO_SHOW'],
       default: 'PENDING',
     },
     tokenNumber: { type: Number },

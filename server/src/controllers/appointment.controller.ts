@@ -177,7 +177,7 @@ export const createAppointment = async (req: Request, res: Response, next: NextF
       startTime: data.slotStartTime,
       endTime: data.slotEndTime,
       type: data.appointmentType,
-      notes: data.reasonForVisit,
+      notes: data.reasonForVisit ?? undefined,
       consultationFee: data.fee ?? doctor.consultationFee ?? 50.0,
       status: 'SCHEDULED',
     });

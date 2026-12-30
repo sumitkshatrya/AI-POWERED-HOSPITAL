@@ -1,5 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
-import { Consultation, Appointment, Patient, Doctor, Prescription, Invoice, LabOrder } from '../models';
+import { Types } from 'mongoose';
+import { randomUUID } from 'node:crypto';
+import { Consultation, Appointment, Patient, Doctor, Prescription, Invoice, LabOrder, LabTest } from '../models';
 import { createConsultationSchema } from '../schemas/consultation.schema';
 import { logAudit } from '../utils/audit';
 import { ConflictError, NotFoundError } from '../utils/errors';
@@ -24,7 +26,7 @@ const formatConsultation = (c: any) => {
     examinationNotes: c.examination || null,
     clinicalFindings: c.examination || null,
     assessment: c.assessment || null,
-    diagnosisCodes: c.diagnosis || [],
+    diagnosisCodes: c.diagnosisCodes ?? c.diagnosis ?? [],
     diagnosis: c.diagnosis || [],
     treatmentPlan: c.treatmentPlan || null,
     followupDate: c.followUpDate || null,
@@ -82,13 +84,14 @@ export const createConsultation = async (req: Request, res: Response, next: Next
       appointmentId: data.appointmentId,
       chiefComplaint: data.chiefComplaints,
       symptoms: Array.isArray(data.symptoms) ? data.symptoms : [],
-      examination: data.clinicalFindings || data.examinationNotes,
-      assessment: data.assessment,
-      diagnosis: Array.isArray(data.diagnosisCodes) ? data.diagnosisCodes : [],
-      treatmentPlan: data.treatmentPlan,
+      examination: data.clinicalFindings || data.examinationNotes || undefined,
+      assessment: data.assessment ?? undefined,
+      diagnosis: data.diagnosisCodes.map(d => d.code),
+      diagnosisCodes: data.diagnosisCodes,
+      treatmentPlan: data.treatmentPlan ?? undefined,
       followUpDate: data.followupDate ? new Date(data.followupDate) : undefined,
       vitals: data.vitals || {},
-      status: isFinal ? 'FINAL' : 'DRAFT',
+      status: isFinal ? ('FINAL' as const) : ('DRAFT' as const),
     };
 
     let consultation;
@@ -117,14 +120,14 @@ export const createConsultation = async (req: Request, res: Response, next: Next
           patientId: data.patientId,
           consultationId: consultation._id,
           appointmentId: appointment._id,
-          doctorInstructions: data.prescription.adviceInstructions || null,
+          doctorInstructions: data.prescription.adviceInstructions ?? undefined,
           medicines: data.prescription.items.map((item: any) => ({
             name: item.medicineName,
             dose: item.dosage,
             frequency: item.frequency,
             duration: `${item.durationDays || 5} days`,
             route: item.route || 'Oral',
-            instructions: item.instructions || null,
+            instructions: item.instructions ?? undefined,
           })),
           status: 'ACTIVE',
         });
@@ -135,23 +138,34 @@ export const createConsultation = async (req: Request, res: Response, next: Next
         const year = new Date().getFullYear();
         const count = await LabOrder.countDocuments();
         const orderNumber = `LAB-${year}-${(count + 1).toString().padStart(4, '0')}`;
-        const totalFee = data.labOrders.reduce((acc: number, l: any) => acc + (l.price || 50), 0);
+        const testIds: Types.ObjectId[] = [];
+        for (const lab of data.labOrders) {
+          const query = lab.testCode
+            ? { hospitalId: appointment.hospitalId, code: lab.testCode }
+            : { hospitalId: appointment.hospitalId, name: lab.testName };
+          let test = await LabTest.findOne(query);
+          if (!test) {
+            test = await LabTest.create({
+              hospitalId: appointment.hospitalId,
+              code: lab.testCode || `TEST-${randomUUID()}`,
+              name: lab.testName,
+              category: 'GENERAL',
+              price: lab.price,
+              testDetails: lab.specimenType ?? undefined,
+            });
+          }
+          testIds.push(test._id);
+        }
 
         await LabOrder.create({
           hospitalId: appointment.hospitalId,
           branchId: appointment.branchId,
           patientId: data.patientId,
           doctorId: data.doctorId,
-          consultationId: consultation._id,
           orderNumber,
-          totalFee,
-          status: 'PENDING',
-          tests: data.labOrders.map((l: any) => ({
-            testName: l.testName,
-            testCode: l.testCode || `TEST-${l.testName.substring(0, 3).toUpperCase()}`,
-            specimenType: l.specimenType || 'BLOOD',
-            status: 'PENDING',
-          })),
+          status: 'ORDERED',
+          testId: testIds[0],
+          tests: testIds,
         });
       }
 
@@ -166,16 +180,19 @@ export const createConsultation = async (req: Request, res: Response, next: Next
           branchId: appointment.branchId,
           patientId: data.patientId,
           appointmentId: data.appointmentId,
-          consultationId: consultation._id,
+          doctorId: data.doctorId,
           invoiceNumber,
-          totalAmount: consultFee,
-          paymentStatus: 'UNPAID',
+          subtotal: consultFee,
+          discount: 0,
+          tax: 0,
+          total: consultFee,
+          status: 'UNPAID',
           items: [
             {
               description: 'OPD Consultation Fee',
               quantity: 1,
               unitPrice: consultFee,
-              totalPrice: consultFee,
+              amount: consultFee,
             },
           ],
         });

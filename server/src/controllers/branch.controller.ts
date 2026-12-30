@@ -43,7 +43,7 @@ export const createBranch = async (req: Request, res: Response, next: NextFuncti
     }
 
     const branch = await Branch.create({
-      hospitalId,
+      hospitalId: hospitalId ?? undefined,
       name: data.name,
       contactPhone: (data as any).phone || (data as any).contactPhone,
       contactEmail: (data as any).email || (data as any).contactEmail,

@@ -12,7 +12,7 @@ export const errorHandler = (
   const instance = req.originalUrl;
 
   if (err instanceof ZodError) {
-    const formattedErrors = err.errors.map((e) => ({
+    const formattedErrors = err.issues.map((e) => ({
       field: e.path.join('.'),
       message: e.message,
     }));

@@ -122,7 +122,7 @@ export const createInventoryItem = async (req: Request, res: Response, next: Nex
 
     if (!medicine) {
       medicine = await Medicine.create({
-        hospitalId,
+        hospitalId: hospitalId ?? undefined,
         name: data.name,
         category: data.category || 'GENERAL',
         form: 'GENERAL',
@@ -131,8 +131,8 @@ export const createInventoryItem = async (req: Request, res: Response, next: Nex
     }
 
     const inventoryItem = await Inventory.create({
-      hospitalId,
-      branchId: req.user?.branchId,
+      hospitalId: hospitalId ?? undefined,
+      branchId: req.user?.branchId ?? undefined,
       medicineId: medicine._id,
       batchNumber: d.batchNumber || `BATCH-${Date.now().toString().slice(-6)}`,
       expiryDate: d.expiryDate ? new Date(d.expiryDate) : new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
