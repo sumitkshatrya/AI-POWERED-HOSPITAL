@@ -104,13 +104,13 @@ export const createMedicine = async (req: Request, res: Response, next: NextFunc
     const hospitalId = req.user?.hospitalId;
 
     const medicine = await Medicine.create({
-      hospitalId,
+      hospitalId: hospitalId ?? undefined,
       name: data.name,
       brandName: data.brand || data.name,
-      genericName: data.genericName,
+      genericName: data.genericName ?? undefined,
       category: data.category,
       form: 'TABLET',
-      manufacturer: data.manufacturer,
+      manufacturer: data.manufacturer ?? undefined,
       isActive: data.status === 'ACTIVE',
     });
 

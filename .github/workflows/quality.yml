@@ -23,6 +23,7 @@ jobs:
           - directory: "server"
             checks: |
               npm run build:server
+              npm test -- --runTestsByPath tests/schema-compatibility.test.ts
           - directory: "client"
             checks: |
               npm run build

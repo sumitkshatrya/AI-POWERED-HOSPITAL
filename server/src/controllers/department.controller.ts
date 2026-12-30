@@ -73,7 +73,7 @@ export const seedDefaultDepartments = async (req: Request, res: Response, next: 
 
       if (!existing) {
         const d = await Department.create({
-          hospitalId,
+      hospitalId: hospitalId ?? undefined,
           branchId,
           name: dept.name,
           description: dept.services.join(', '),
@@ -109,7 +109,7 @@ export const createDepartment = async (req: Request, res: Response, next: NextFu
     }
 
     const department = await Department.create({
-      hospitalId,
+      hospitalId: hospitalId ?? undefined,
       branchId: data.branchId,
       name: data.name,
       description: (data as any).description,

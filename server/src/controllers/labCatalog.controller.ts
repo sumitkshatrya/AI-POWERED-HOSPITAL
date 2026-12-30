@@ -53,7 +53,7 @@ export const createLabCatalogItem = async (req: Request, res: Response, next: Ne
     }
 
     const item = await LabTest.create({
-      hospitalId,
+      hospitalId: hospitalId ?? undefined,
       code: data.testCode,
       name: data.testName,
       category: data.category,

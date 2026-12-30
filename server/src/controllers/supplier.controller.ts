@@ -68,11 +68,11 @@ export const createSupplier = async (req: Request, res: Response, next: NextFunc
     const hospitalId = req.user?.hospitalId;
 
     const supplier = await Supplier.create({
-      hospitalId,
+      hospitalId: hospitalId ?? undefined,
       name: data.name,
       contactPerson: data.contactPerson || undefined,
       email: data.email || undefined,
-      phone: data.phone,
+      phone: data.phone ?? undefined,
       address: data.address || undefined,
       taxId: data.taxId || undefined,
       isActive: data.status === 'ACTIVE',

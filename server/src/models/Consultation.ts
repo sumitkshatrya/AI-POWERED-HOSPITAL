@@ -22,6 +22,7 @@ export interface IConsultation extends Document {
   examination?: string;
   assessment?: string;
   diagnosis?: string[];
+  diagnosisCodes?: { code: string; description: string; type: "PRIMARY" | "SECONDARY" }[];
   treatmentPlan?: string;
   followUpDate?: Date;
   status: 'DRAFT' | 'FINAL';
@@ -51,6 +52,7 @@ const consultationSchema = new Schema<IConsultation>(
     examination: { type: String },
     assessment: { type: String },
     diagnosis: [{ type: String }],
+    diagnosisCodes: { type: [{ _id: false, code: String, description: String, type: { type: String, enum: ["PRIMARY", "SECONDARY"] } }], default: undefined },
     treatmentPlan: { type: String },
     followUpDate: { type: Date },
     status: { type: String, enum: ['DRAFT', 'FINAL'], default: 'FINAL' },

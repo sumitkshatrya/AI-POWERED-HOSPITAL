@@ -60,11 +60,10 @@ const patientSchema = new Schema<IPatient>(
   { timestamps: true }
 );
 
-patientSchema.pre('save', function (next) {
+patientSchema.pre('save', function () {
   if (!this.uhid) {
     this.uhid = this.patientId || this.mrn;
   }
-  next();
 });
 
 patientSchema.index({ hospitalId: 1, patientId: 1 }, { unique: true });

@@ -57,7 +57,7 @@ export const registerPatient = async (req: Request, res: Response, next: NextFun
 
     const patient = await Patient.create({
       hospitalId,
-      branchId: data.branchId || req.user?.branchId,
+      branchId: data.branchId || req.user?.branchId || undefined,
       patientId: uhid,
       mrn,
       firstName: data.firstName,
